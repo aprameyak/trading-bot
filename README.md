@@ -62,11 +62,7 @@ python run.py
 
 `run.py` runs one cycle every `POLL_INTERVAL_SECONDS` until you press Ctrl+C.
 
-Run the tests:
-
-```bash
-PYTHONPATH=. pytest -q
-```
+To run the tests or learn what `check_setup.py` does and does not touch, see [Development & Testing](#development--testing).
 
 ## How it works
 
@@ -79,6 +75,37 @@ Each cycle in `bot/main.py`:
 5. `bot/executor.py` refreshes the market, re-checks edge, and either logs a dry run or places a limit order through `bot/kalshi_client.py`.
 
 Settings and their validation live in `bot/config.py`.
+
+## Development & Testing
+
+### Run the unit tests
+
+The tests need no API keys. They do not call Anthropic or Kalshi, and they do not need a `.env` file or a Kalshi private key, so you can run them on a fresh clone with no credentials and no risk to funds.
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=. pytest -q
+```
+
+`PYTHONPATH=.` lets the tests import the `bot` package from the repo root. CI runs the same command on Python 3.12 for every push and pull request.
+
+### Verify your setup with `check_setup.py`
+
+`check_setup.py` is a read-only smoke test for your credentials and the market scanner. Unlike the unit tests, it needs real credentials in `.env` (`ANTHROPIC_API_KEY`, `KALSHI_API_KEY_ID`, and the Kalshi private key file). A Kalshi demo account is recommended.
+
+```bash
+python check_setup.py
+```
+
+It does three things:
+
+1. Validates your configuration.
+2. Authenticates to Kalshi and prints your balance.
+3. Scans for markets and prints up to five candidates.
+
+It never places orders and never calls Claude, whatever `DRY_RUN` is set to; it only checks that `ANTHROPIC_API_KEY` is present. It talks to the environment chosen by `KALSHI_ENV`, which defaults to `demo`. If you set `KALSHI_ENV=prod`, it reads your live account balance, still without trading, so keep `demo` while you are getting set up.
+
+If anything is missing, it lists what and exits with code 1. On success it prints `Setup looks good.` and exits with code 0.
 
 ## Contributing
 

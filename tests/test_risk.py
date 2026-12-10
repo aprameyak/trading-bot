@@ -153,3 +153,43 @@ def test_fee_adjusted_edge():
     assert abs(fee_adjusted_edge(0.6, Decimal("0.50")) - 0.08) < 1e-9
     assert abs(fee_adjusted_edge(0.6, Decimal("0.50"), 100) - 0.0825) < 1e-9
     assert fee_adjusted_edge(0.51, Decimal("0.50")) < 0
+
+
+def test_kalshi_fee_extreme_prices():
+    # Prices at the boundaries carry no fee; prices just inside them are
+    # rounded UP to the nearest cent, never down.
+    assert kalshi_fee(1, Decimal("0.00")) == Decimal("0.00")
+    assert kalshi_fee(1, Decimal("1.00")) == Decimal("0.00")
+    assert kalshi_fee(1, Decimal("0.01")) == Decimal("0.01")
+    assert kalshi_fee(1, Decimal("0.999")) == Decimal("0.01")
+
+
+def test_kalshi_fee_zero_contracts():
+    assert kalshi_fee(0, Decimal("0.50")) == Decimal("0.00")
+    assert kalshi_fee(0, Decimal("0.07")) == Decimal("0.00")
+
+
+def test_kalshi_fee_large_contract_counts():
+    assert kalshi_fee(1000, Decimal("0.50")) == Decimal("17.50")
+    assert kalshi_fee(10000, Decimal("0.25")) == Decimal("131.25")
+    assert kalshi_fee(100000, Decimal("0.10")) == Decimal("630.00")
+
+
+def test_kalshi_fee_always_rounds_up_to_cent():
+    # raw = 0.07 * 1 * 0.33 * 0.67 = 0.015477 -> ceiling to 0.02
+    assert kalshi_fee(1, Decimal("0.33")) == Decimal("0.02")
+    # raw = 0.07 * 3 * 0.42 * 0.58 = 0.051156 -> ceiling to 0.06
+    assert kalshi_fee(3, Decimal("0.42")) == Decimal("0.06")
+
+
+def test_fee_adjusted_edge_zero_edge():
+    # p == price: only the fee is subtracted, so the adjusted edge is
+    # exactly minus the per-contract fee (0.07*0.5*0.5 = 0.0175 -> 0.02).
+    assert abs(fee_adjusted_edge(0.50, Decimal("0.50")) - (-0.02)) < 1e-9
+
+
+def test_fee_adjusted_edge_negative_edge():
+    # A losing estimate stays losing after the fee is deducted.
+    assert abs(fee_adjusted_edge(0.40, Decimal("0.50")) - (-0.12)) < 1e-9
+    assert fee_adjusted_edge(0.05, Decimal("0.10")) < 0
+    assert fee_adjusted_edge(0.49, Decimal("0.50"), 100) < 0

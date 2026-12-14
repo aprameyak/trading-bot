@@ -26,8 +26,10 @@ def main() -> int:
         missing.append("ANTHROPIC_API_KEY")
     if not settings.kalshi_api_key_id:
         missing.append("KALSHI_API_KEY_ID")
-    if not settings.kalshi_private_key_path.exists():
-        missing.append(f"key file {settings.kalshi_private_key_path}")
+    key_path = settings.kalshi_private_key_path
+    if not key_path.is_file():
+        missing.append(f"key file {key_path}")
+        console.print(f"[yellow]Private key file is missing:[/yellow] {key_path}")
     if missing:
         console.print(f"[red]Missing:[/red] {', '.join(missing)}")
         console.print("Copy .env.example → .env and add keys (see README).")

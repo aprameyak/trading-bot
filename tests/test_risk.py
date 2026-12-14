@@ -193,3 +193,16 @@ def test_fee_adjusted_edge_negative_edge():
     assert abs(fee_adjusted_edge(0.40, Decimal("0.50")) - (-0.12)) < 1e-9
     assert fee_adjusted_edge(0.05, Decimal("0.10")) < 0
     assert fee_adjusted_edge(0.49, Decimal("0.50"), 100) < 0
+
+
+def test_kalshi_fee_probability_bounds():
+    assert kalshi_fee(1, Decimal("0.50")) == Decimal("0.02")
+    assert kalshi_fee(2, Decimal("0.00")) == Decimal("0.00")
+    assert kalshi_fee(2, Decimal("1.00")) == Decimal("0.00")
+
+
+def test_fee_adjusted_edge_probability_one():
+    edge = fee_adjusted_edge(1.0, Decimal("0.50"))
+    assert edge > 0
+    assert abs(edge - (1.0 - 0.50 - 0.02)) < 1e-9
+

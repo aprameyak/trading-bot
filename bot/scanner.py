@@ -29,6 +29,8 @@ def market_from_raw(raw: dict, category: str = "", event_title: str = "") -> Mar
     status = (raw.get("status") or "").lower()
     if status not in {"open", "active"}:
         return None
+    if not raw.get("ticker"):
+        return None
 
     yes_bid = _d(raw.get("yes_bid_dollars"))
     yes_ask = _d(raw.get("yes_ask_dollars"))

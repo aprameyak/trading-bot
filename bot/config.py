@@ -84,8 +84,12 @@ class Settings:
             )
         if self.kelly_fraction <= 0 or self.max_position_fraction <= 0:
             raise ValueError("KELLY_FRACTION and MAX_POSITION_FRACTION must be > 0")
-        if self.min_edge < 0 or self.min_confidence < 0:
-            raise ValueError("MIN_EDGE and MIN_CONFIDENCE must be >= 0")
+        if self.kelly_fraction > 1 or self.max_position_fraction > 1:
+            raise ValueError("KELLY_FRACTION and MAX_POSITION_FRACTION must be <= 1")
+        if not (0 <= self.min_edge <= 1 and 0 <= self.min_confidence <= 1):
+            raise ValueError("MIN_EDGE and MIN_CONFIDENCE must be in [0, 1]")
+        if self.poll_interval_seconds <= 0 or self.max_markets_per_cycle <= 0:
+            raise ValueError("POLL_INTERVAL_SECONDS and MAX_MARKETS_PER_CYCLE must be > 0")
         if self.kalshi_env == "prod" and not self.dry_run and self.confirm_live != "I_UNDERSTAND":
             raise ValueError("Live prod requires CONFIRM_LIVE=I_UNDERSTAND")
         if not (0 < self.max_daily_loss_fraction <= 1):

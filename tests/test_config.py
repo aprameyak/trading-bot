@@ -91,3 +91,22 @@ def test_max_daily_loss_fraction_bounds(tmp_path: Path):
             assert False, f"expected ValueError for {bad}"
         except ValueError as exc:
             assert "MAX_DAILY_LOSS_FRACTION" in str(exc)
+
+
+def test_out_of_range_settings_are_rejected(tmp_path: Path):
+    key = tmp_path / "kalshi.pem"
+    key.write_text("placeholder")
+    for bad in (
+        {"kelly_fraction": 1.5},
+        {"max_position_fraction": 2.0},
+        {"min_edge": 6.0},
+        {"min_confidence": 55.0},
+        {"poll_interval_seconds": 0},
+        {"max_markets_per_cycle": 0},
+    ):
+        s = _settings(kalshi_private_key_path=key, **bad)
+        try:
+            s.validate()
+            assert False, f"expected ValueError for {bad}"
+        except ValueError:
+            pass
